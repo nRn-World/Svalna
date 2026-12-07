@@ -10,6 +10,11 @@ service cloud.firestore {
       return signedIn() && request.auth.uid in resource.data.memberIds;
     }
 
+    function isHouseholdMember(code) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/households/$(code)).data.memberIds;
+    }
+
     match /households/{code} {
       // A long, random household code acts as the invite secret. Collection
       // listing is blocked so codes cannot be enumerated.
@@ -35,6 +40,11 @@ service cloud.firestore {
       );
 
       allow delete: if signedIn() && request.auth.uid == resource.data.ownerId;
+
+      // Per-item subcollection so photos and items never hit the 1 MB single-doc cap
+      match /items/{itemId} {
+        allow read, write: if isHouseholdMember(code);
+      }
     }
   }
 }
