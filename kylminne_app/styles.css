@@ -56,7 +56,7 @@
 /* ===== FEATURE: Drag-to-move overlay ===== */
 .drag-overlay{position:fixed;inset:0;z-index:200;background:var(--rg15);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center}
 .drag-overlay[hidden]{display:none}
-.drag-overlay-inner{background:var(--surface);border-radius:24px;padding:28px;max-width:360px;width:90%;box-shadow:var(--shadow)}
+.drag-overlay-inner{background:var(--surface);border-radius:24px;padding:28px;max-width:390px;width:92%;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
 .drag-overlay-inner>.eyebrow{text-align:center;margin-bottom:16px}
 .drag-zones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
 .drag-zone{border:2px solid var(--line);border-radius:18px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:.18s ease;background:var(--bg)}
@@ -127,3 +127,166 @@
   margin: 14px 0 12px;
 }
 .scan-divider::before, .scan-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* ===== Storage location tabs (Fridge / Freezer / Pantry) ===== */
+.location-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 14px;
+  overflow-x: auto;
+  padding: 2px 1px;
+}
+.loc-tab {
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: .74rem;
+  font-weight: 800;
+  transition: .18s ease;
+}
+.loc-tab:hover { border-color: var(--cyan); color: var(--teal); }
+.loc-tab.active {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: var(--teal);
+}
+
+/* ===== Quick quantity +/- controls on item cards & detail modal ===== */
+.item-card-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.item-card-wrap > .item-card {
+  width: 100%;
+  padding-right: 42px;
+}
+.qty-stepper {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 2;
+}
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--teal);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: .15s ease;
+}
+.qty-btn:hover {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+}
+.qty-btn:active { transform: scale(.94); }
+.qty-btn svg { width: 14px; height: 14px; stroke-width: 2.3; }
+.detail-qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+}
+.detail-qty-controls .qty-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+/* ===== Household QR code display & scanner ===== */
+.invite-code {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.invite-code-actions {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+#inviteCode ~ .invite-code-actions button {
+  border: 0;
+  border-radius: 10px;
+  background: var(--cyan);
+  color: var(--btn-text);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  font-size: .67rem;
+  font-weight: 800;
+}
+#inviteCode ~ .invite-code-actions button#toggleHouseholdQR {
+  background: var(--surface);
+  color: var(--teal);
+  border: 1px solid var(--line);
+}
+#inviteCode ~ .invite-code-actions button svg { width: 15px; height: 15px; }
+.qr-join-btn {
+  grid-column: 1 / -1;
+}
+.qr-display-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  margin: 8px 0 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-align: center;
+}
+.qr-display-box[hidden] { display: none; }
+.qr-display-box small { font-size: .7rem; color: var(--muted); }
+.qr-svg-wrap {
+  width: 176px;
+  height: 176px;
+  padding: 8px;
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+}
+.qr-svg { width: 100%; height: 100%; display: block; }
+.qr-scan-dialog {
+  border: 0;
+  border-radius: 24px;
+  padding: 0;
+  width: min(440px, 94vw);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.qr-scan-card { padding: 22px; }
+.qr-scan-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.qr-scan-card > header h2 { margin: 0; font-size: 1.2rem; }
+.qr-scan-card > p { margin: 8px 0 14px; font-size: .78rem; color: var(--muted); }
+.qr-video-wrap {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 1 / 1;
+}
+.qr-video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

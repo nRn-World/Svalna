@@ -9,12 +9,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
-  <link rel="stylesheet" href="styles.css?v=27">
+  <link rel="stylesheet" href="styles.css?v=29">
 </head>
 <body>
   <svg class="svg-defs" aria-hidden="true">
     <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
     <symbol id="i-scan" viewBox="0 0 24 24"><path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4M16 21h4a1 1 0 0 0 1-1v-4M7 12h10"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14v2"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 3h8l2 4H6zM9 11h6"/></symbol>
     <symbol id="i-family" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.5-4 2.5-6 5.5-6s5 2 5.5 6M14 15c3.5-.8 6 .9 7 4.5"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5v-3l2-1.5-2-3.5-2.5 1A8 8 0 0 0 14 5l-.5-2.5h-4L9 5a8 8 0 0 0-2.5 1.5l-2.5-1L2 9l2 1.5v3L2 15l2 3.5 2.5-1A8 8 0 0 0 9 19l.5 2.5h4L14 19a8 8 0 0 0 2.5-1.5l2.5 1 2-3.5z"/></symbol>
@@ -84,6 +86,12 @@
 
         <section class="inventory-section reveal">
           <div class="section-heading"><div><p class="eyebrow">Your fridge</p><h2>Everything in the fridge</h2></div><span id="itemTotal" class="item-total"></span></div>
+          <div class="location-tabs" role="group" aria-label="Filter by storage place">
+            <button class="loc-tab active" data-loc-filter="all" id="locTabAll" type="button">All places</button>
+            <button class="loc-tab" data-loc-filter="fridge" id="locTabFridge" type="button">Fridge</button>
+            <button class="loc-tab" data-loc-filter="freezer" id="locTabFreezer" type="button">Freezer</button>
+            <button class="loc-tab" data-loc-filter="pantry" id="locTabPantry" type="button">Pantry</button>
+          </div>
           <div class="inventory-tools">
             <label class="search-box"><svg><use href="#i-search"/></svg><span class="sr-only">Search items</span><input id="searchInput" type="search" placeholder="Search item or category…"></label>
             <div class="filters" role="group" aria-label="Filter by status"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="fresh">Fresh</button><button class="filter" data-filter="soon">Soon</button><button class="filter" data-filter="urgent">Today</button></div>
@@ -125,7 +133,7 @@
               <label class="capture-button"><span><svg><use href="#i-upload"/></svg></span><b id="captureGalLabel">Gallery</b><small id="captureGalSub">Choose an image</small><input id="fileInput" type="file" accept="image/*" hidden></label>
             </div>
             <button class="secondary-button wide manual-button" data-add><svg><use href="#i-edit"/></svg>Enter details manually</button>
-            <p class="honest-copy"><b>No automatic recognition.</b> Svalna works fully offline, so you always confirm the product name and date.</p>
+            <p class="honest-copy"><b>Private &amp; transparent.</b> Barcode lookups use Open Food Facts and OCR reads date photos in your browser — you always confirm the product name and date.</p>
           </section>
         </div>
         <section class="recent-panel" id="recentPanel" hidden>
@@ -183,9 +191,14 @@
                 <div class="join-divider"><span>or</span></div>
                 <label class="join-code-field"><span class="sr-only">Household code</span><input id="joinCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="19" placeholder="Enter household code"></label>
                 <button class="secondary-button" id="joinHousehold" type="button">Join household</button>
+                <button class="secondary-button qr-join-btn" id="scanHouseholdQR" type="button"><svg><use href="#i-qr"/></svg><span id="scanQRLabel">Scan QR</span></button>
               </div>
               <div id="connectedHousehold" hidden>
-                <div class="invite-code"><strong id="inviteCode">—</strong><button id="copyCode" aria-label="Copy code"><svg><use href="#i-share"/></svg><span>Copy</span></button></div>
+                <div class="invite-code"><strong id="inviteCode">—</strong><div class="invite-code-actions"><button id="toggleHouseholdQR" type="button" aria-label="Show QR code"><svg><use href="#i-qr"/></svg><span id="showQRLabel">QR code</span></button><button id="copyCode" type="button" aria-label="Copy code"><svg><use href="#i-share"/></svg><span>Copy</span></button></div></div>
+                <div id="householdQRBox" class="qr-display-box" hidden>
+                  <div id="householdQRMount" class="qr-svg-wrap"></div>
+                  <small id="qrCodeHelp">Scan from another device to join instantly.</small>
+                </div>
                 <p class="code-help" id="cloudCodeHelp">Share this private code with family members. It gives access to your shared fridge.</p>
                 <div class="honesty-note live-note"><b>Live sync.</b> <span id="liveSyncHelp">Everyone using this code sees the same fridge automatically.</span></div>
                 <button class="text-button leave-household" id="leaveHousehold" type="button">Disconnect this device</button>
@@ -204,7 +217,7 @@
             <section class="settings-card compact-card setting-row"><div class="setting-icon sky"><svg><use href="#i-settings"/></svg></div><div><h2 id="languageHeading">Language</h2><p id="languageText">Choose the language used in Svalna.</p></div><select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="sv">Svenska</option><option value="es">Español</option><option value="tr">Türkçe</option></select></section>
 <section class="settings-card compact-card setting-row"><div class="setting-icon sky"><svg><use href="#i-box"/></svg></div><div><h2 id="themeHeading">Theme</h2><p id="themeText">Choose light or dark appearance.</p></div><select id="themeSelect" aria-label="Theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></section>
             <section class="settings-card compact-card setting-row" id="installCard" hidden><div class="setting-icon sky"><svg><use href="#i-home"/></svg></div><div><h2>Install app</h2><p>Add Svalna to your home screen for quick access.</p><span class="ios-install-hint" id="iosInstallHint" hidden></span></div><button class="secondary-button" id="installBtnCard" type="button">Install</button></section>
-            <section class="settings-card data-card settings-columns"><div><p class="eyebrow">Offline & private</p><h2>Your data</h2><p>Everything stays on this device. Export a backup before changing phones.</p><div class="button-stack"><button class="secondary-button" id="exportData"><svg><use href="#i-share"/></svg>Export backup</button><label class="secondary-button file-button"><svg><use href="#i-upload"/></svg>Import backup<input id="settingsImport" type="file" accept="application/json" hidden></label><button class="danger-button" id="resetData"><svg><use href="#i-trash"/></svg>Reset demo data</button></div></div><div class="privacy-panel"><svg><use href="#i-shield"/></svg><p class="eyebrow">Offline & private</p><h2>Your food list never leaves your phone.</h2><p>Svalna uses no AI, analytics or account. Notifications while the app is fully closed cannot be guaranteed by every mobile browser.</p></div></section>
+            <section class="settings-card data-card settings-columns"><div><p class="eyebrow">Offline & private</p><h2>Your data</h2><p>A local copy stays on this device. Join a household to sync data across devices.</p><div class="button-stack"><button class="secondary-button" id="exportData"><svg><use href="#i-share"/></svg>Export backup</button><label class="secondary-button file-button"><svg><use href="#i-upload"/></svg>Import backup<input id="settingsImport" type="file" accept="application/json" hidden></label><button class="danger-button" id="resetData"><svg><use href="#i-trash"/></svg>Reset demo data</button></div></div><div class="privacy-panel"><svg><use href="#i-shield"/></svg><p class="eyebrow">Offline & private</p><h2>Your food list is private by default.</h2><p>Svalna uses no AI or analytics. Household data syncs only when you connect with a private household code.</p></div></section>
           </div>
         </div>
       </section>
@@ -255,8 +268,8 @@
   <dialog id="itemDialog" class="sheet"><form method="dialog" class="sheet-card" id="itemForm"><header><div><p class="eyebrow" id="formEyebrow">New in the fridge</p><h2 id="formTitle">Add item</h2></div><button class="icon-button" value="cancel" aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
     <input type="hidden" id="editId">
     <div class="photo-picker"><div id="photoPreview" class="photo-preview"><svg><use href="#i-camera"/></svg><span>A photo makes it easy to find</span></div><div><label class="secondary-button file-button" for="cameraInput"><svg><use href="#i-camera"/></svg>Take photo</label><label class="text-button file-button" for="fileInput">Choose image</label></div></div>
-    <div class="date-photo-note"><svg><use href="#i-camera"/></svg><p><b>Photographing the date?</b> The image is stored locally. Enter the date below — Svalna does not claim to read it automatically.</p></div>
-    <div class="form-grid"><label><span>Name</span><input id="itemName" required placeholder="For example cherry tomatoes"></label><label><span>Category</span><select id="itemCategory"><option>Vegetables</option><option>Fruit & berries</option><option>Dairy & eggs</option><option>Drinks</option><option>Sauces</option><option>Leftovers</option><option>Other</option></select></label><label><span>Quantity</span><input id="itemQuantity" placeholder="For example 6"></label><label><span id="locationLabel">Storage location</span><select id="itemLocation"><option value="top">Top shelf</option><option value="middle">Middle shelf</option><option value="door">Fridge door</option><option value="crisper">Crisper drawer</option></select></label><label><span>Added / purchased</span><input id="addedDate" type="date" required></label></div>
+    <div class="date-photo-note"><svg><use href="#i-camera"/></svg><p><b>Photographing the date?</b> The photo stays on this device. Tap "Read date from photo" below to fill in the best-before date with OCR, or enter it manually.</p></div>
+    <div class="form-grid"><label><span>Name</span><input id="itemName" required placeholder="For example cherry tomatoes"></label><label><span>Category</span><select id="itemCategory"><option>Vegetables</option><option>Fruit & berries</option><option>Dairy & eggs</option><option>Drinks</option><option>Sauces</option><option>Leftovers</option><option>Other</option></select></label><label><span>Quantity</span><input id="itemQuantity" placeholder="For example 6"></label><label><span id="locationLabel">Storage location</span><select id="itemLocation"><option value="top">Top shelf</option><option value="middle">Middle shelf</option><option value="door">Fridge door</option><option value="crisper">Crisper drawer</option><option value="freezer">Freezer</option><option value="pantry">Pantry</option></select></label><label><span>Added / purchased</span><input id="addedDate" type="date" required></label></div>
     <fieldset><legend>How should we calculate?</legend><div class="segmented"><label><input type="radio" name="dateMode" value="printed" checked><span>Printed best-before</span></label><label><input type="radio" name="dateMode" value="estimated"><span>Estimate shelf life</span></label><label><input type="radio" name="dateMode" value="unknown"><span>I don't know</span></label></div></fieldset>
     <div id="printedFields"><label><span>Best before</span><input id="expiryDate" type="date"></label><button type="button" class="secondary-button ocr-date-button" id="ocrDateBtn"><svg><use href="#i-magic"/></svg><span id="ocrDateLabel">Read date from photo</span></button><div id="ocrStatus" class="ocr-status" hidden></div></div>
     <div id="estimatedFields" hidden><label><span>Fresh produce type</span><select id="produceType"><option value="tomato">Tomato</option><option value="berries">Berries / strawberries</option><option value="leafy">Leafy greens / salad</option><option value="broccoli">Broccoli</option><option value="cucumber">Cucumber</option><option value="pepper">Pepper</option><option value="apple">Apple</option><option value="citrus">Citrus</option><option value="carrot">Carrot</option><option value="general">Other fruit or vegetable</option></select></label><div class="estimate-box" id="estimateText"></div></div>
@@ -320,21 +333,36 @@
   <!-- Drag-to-move location overlay -->
   <div id="dragOverlay" class="drag-overlay" hidden aria-hidden="true">
     <div class="drag-overlay-inner">
-      <p class="eyebrow" id="dragOverlayLabel">Move to shelf</p>
+      <p class="eyebrow" id="dragOverlayLabel">Move to location</p>
       <div class="drag-zones">
         <div class="drag-zone" data-loc="top" id="dzTop"><svg><use href="#i-move"/></svg><span id="dzTopLabel">Top shelf</span></div>
         <div class="drag-zone" data-loc="middle" id="dzMiddle"><svg><use href="#i-move"/></svg><span id="dzMiddleLabel">Middle shelf</span></div>
         <div class="drag-zone" data-loc="door" id="dzDoor"><svg><use href="#i-move"/></svg><span id="dzDoorLabel">Fridge door</span></div>
         <div class="drag-zone" data-loc="crisper" id="dzCrisper"><svg><use href="#i-move"/></svg><span id="dzCrisperLabel">Crisper drawer</span></div>
+        <div class="drag-zone" data-loc="freezer" id="dzFreezer"><svg><use href="#i-snow"/></svg><span id="dzFreezerLabel">Freezer</span></div>
+        <div class="drag-zone" data-loc="pantry" id="dzPantry"><svg><use href="#i-box"/></svg><span id="dzPantryLabel">Pantry</span></div>
       </div>
-      <button class="text-button" id="dragCancel">Cancel</button>
+      <button class="text-button" id="dragCancel" type="button">Cancel</button>
     </div>
   </div>
+  <!-- Household QR scanner modal -->
+  <dialog id="qrScanDialog" class="qr-scan-dialog">
+    <div class="qr-scan-card">
+      <header>
+        <h2 id="qrScanTitle">Scan household QR code</h2>
+        <button class="icon-button" id="closeQRScan" type="button" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      </header>
+      <p id="qrScanHint">Point camera at the QR code shown on another family member’s screen.</p>
+      <div class="qr-video-wrap">
+        <video id="qrScanVideo" playsinline muted></video>
+      </div>
+    </div>
+  </dialog>
   <script src="assets/vendor/firebase-app-compat.js"></script>
   <script src="assets/vendor/firebase-auth-compat.js"></script>
   <script src="assets/vendor/firebase-firestore-compat.js"></script>
   <script src="assets/vendor/zxing.js"></script>
-  <script src="cloud-sync.js?v=7"></script>
-  <script src="app.js?v=31"></script>
+  <script src="cloud-sync.js?v=9"></script>
+  <script type="module" src="app.js?v=33"></script>
 </body>
 </html>
